@@ -95,7 +95,7 @@ export async function retrieve(
   const hits = applyDynamicThreshold(await searchChunks(db, userId, embedding));
   return hits.map((h) => ({
     pageContent: h.content,
-    metadata: { ...h.metadata, source: h.source },
+    metadata: { ...h.metadata, source: h.source, file_id: h.file_id },
   }));
 }
 

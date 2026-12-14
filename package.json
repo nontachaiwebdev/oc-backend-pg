@@ -16,6 +16,7 @@
     "seed:db": "tsx src/seed/seed-db.ts",
     "seed:files": "tsx src/seed/seed-files.ts",
     "import:production": "tsx src/seed/import-production.ts",
+    "wipe:production": "tsx src/seed/wipe-production.ts",
     "smoke": "tsx src/smoke.ts",
     "test": "node tests/run.mjs",
     "reindex": "tsx src/rag/reindex-cli.ts"

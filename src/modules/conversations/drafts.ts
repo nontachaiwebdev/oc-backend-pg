@@ -4,6 +4,7 @@ import { z } from "zod";
 import { withTransaction } from "../../db/pool.js";
 import { requirePermission, type AuthUser } from "../../http/context.js";
 import { badRequest, HttpError, notFound, parse } from "../../http/errors.js";
+import { VISIBLE_FILES } from "../../rag/retrieval.js";
 
 // Port of the manage-drafts edge function. One endpoint, same action names, bodies,
 // responses and error codes, so the frontend only changes the URL.
@@ -159,10 +160,13 @@ function documentColumns(p: Payload): Row {
   return cols;
 }
 
-/** The files RLS policy: only manage_files can see files. */
+/** manage_files sees every file; anyone else only the files granted to them. */
 async function fileVisible(db: Queryable, user: AuthUser, id: string): Promise<boolean> {
-  if (!user.permissions.has("manage_files")) return false;
-  const { rowCount } = await db.query(`SELECT 1 FROM files WHERE id = $1`, [id]);
+  const { rowCount } = await db.query(
+    `WITH RECURSIVE ${VISIBLE_FILES}
+     SELECT 1 FROM files WHERE id = $2 AND ($3::boolean OR id IN (SELECT id FROM visible))`,
+    [user.id, id, user.permissions.has("manage_files")]
+  );
   return Boolean(rowCount);
 }
 

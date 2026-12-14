@@ -6,7 +6,7 @@ import { z } from "zod";
 import type { AuthUser } from "../http/context.js";
 import { requirePermission } from "../http/context.js";
 import { forbidden, HttpError, notFound, parse } from "../http/errors.js";
-import { query, type ChatMessage } from "../rag/chain.js";
+import { query, type ChatMessage, type SourceRef } from "../rag/chain.js";
 import type { DraftModel } from "../rag/draft/agent.js";
 import { createDraftChatHandler } from "../rag/draft/handler.js";
 import { describeError, getEmbedder, type Embedder } from "../rag/embeddings.js";
@@ -33,7 +33,8 @@ interface ChatMessageRow {
   session_id: string;
   role: "user" | "assistant";
   content: string;
-  sources: string[] | null;
+  // Older rows hold bare names; newer ones { file_id, source }.
+  sources: (string | SourceRef)[] | null;
   created_at: string;
 }
 

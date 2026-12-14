@@ -10,9 +10,25 @@ export interface ChatMessage {
   content: string;
 }
 
+/** A file the answer drew on: its id, for opening it, and the indexed name shown to the user. */
+export interface SourceRef {
+  file_id: string;
+  source: string;
+}
+
 export interface QueryResult {
   answer: string;
-  sources: string[];
+  sources: SourceRef[];
+}
+
+/** One entry per file, in retrieval order. */
+export function sourcesOf(docs: { metadata?: Record<string, unknown> }[]): SourceRef[] {
+  const seen = new Map<string, SourceRef>();
+  for (const { metadata: m } of docs) {
+    if (typeof m?.file_id !== "string" || typeof m.source !== "string" || !m.source) continue;
+    if (!seen.has(m.file_id)) seen.set(m.file_id, { file_id: m.file_id, source: m.source });
+  }
+  return [...seen.values()];
 }
 
 export const NO_ANSWER = "Jag har tyvärr inte den informationen i de tillgängliga dokumenten.";
@@ -101,6 +117,5 @@ export async function query(
     .pipe(llm)
     .invoke({ context: formatContext(docs), input: question });
 
-  const sources = [...new Set(docs.map((d) => d.metadata?.source).filter(Boolean) as string[])];
-  return { answer: textOf(response.content), sources };
+  return { answer: textOf(response.content), sources: sourcesOf(docs) };
 }
